@@ -1,12 +1,13 @@
 # Sevinch, jonim
 
-Sevgan insonga onlayn sovg‘a: bant yechiladi, lentani tortgan sari suratlar chiqadi, oxirida ular yurakka yig‘iladi.
+Sevgan insonga onlayn sovg‘a: 3D bant yechiladi, lentani tortgan sari suratlar chiqadi, oxirida ular yurakka yig‘iladi.
 
 `index.html` faylini brauzerda ochsangiz bo‘ldi, o‘rnatish shart emas.
 
 ## O‘zgartirish
 
-- **Yozuvlar:** `index.html` ichidagi `BOSH`, `OXIR` va `RASMLAR`.
+- **Yozuvlar:** `index.html` ichidagi `BOSH`, `OXIR`, `ISM`, `MAKTUB` va `RASMLAR`.
+- **Oltin ism:** `ism.webp` “Sevinch” uchun render qilingan. `ISM` o‘zgartirilsa, yangi ism oltin uchqunlardan chiziladi.
 - **Suratlar:** `r1.jpg`–`r10.jpg` (640×800) va yurak uchun `t1.jpg`–`t10.jpg` (180×180).
 - **Musiqa:** papkaga `qoshiq.mp3` qo‘yilsa, fonda o‘sha chalinadi. Bo‘lmasa `kuy.mp3`.
 
