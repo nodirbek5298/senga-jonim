@@ -37,6 +37,11 @@ h1{font:400 min(12vw,7vh,68px)/1.2 "Pinyon Script",cursive;white-space:nowrap}
 .card img{display:block;width:100%;aspect-ratio:4/5;pointer-events:none;filter:grayscale(1) contrast(1.05);transition:filter 1.1s}
 .card.on img{filter:none}
 .card p{min-height:72px;padding:7px 2px 9px;display:grid;place-items:center;color:#5b1a26;font:400 27px/.98 "Reenie Beanie",cursive;text-wrap:balance}
+/* Qo‘shiq kartasi: rasmiy YouTube pleyeri */
+.tv{display:grid;place-items:center;width:100%;aspect-ratio:1;background:#1c070c;color:var(--blush);font-size:17px}
+.tv iframe{display:block;width:100%;height:100%;border:0}
+.playing .tv iframe{pointer-events:none}
+.tv a{color:#fff;padding:14px}
 .end{display:block;position:relative;width:170px;height:118px;margin:-46px auto 0;left:50%;transform:translateX(-50%);filter:drop-shadow(0 6px 6px #4a000f73);margin-left:0}
 #hint{position:absolute;left:0;right:0;bottom:9vh;font-size:20px;pointer-events:none;transition:opacity .4s}
 .pulled #hint{opacity:0}
@@ -156,6 +161,10 @@ h1{font:400 min(12vw,7vh,68px)/1.2 "Pinyon Script",cursive;white-space:nowrap}
     ['r10.jpg', 'Qariganimizda ham shunday yuramiz'],
   ];
 
+  // Izzat Shukurov rasmiy kanalidagi audio versiya. '' qilinsa, faqat Kanon chalinadi
+  const QOSHIQ = 'v1dhlL2Xo1k';
+  const QOSHIQ_YOZUVI = 'Izzat Shukurov, «Oshiqman». Bu qo‘shiq senga';
+
   const $ = id => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const feed = $('feed'), strip = $('strip'), page = $('page');
@@ -163,11 +172,14 @@ h1{font:400 min(12vw,7vh,68px)/1.2 "Pinyon Script",cursive;white-space:nowrap}
   head(BOSH);
 
   // Birinchi surat eng pastda, shuning uchun teskari tartib
+  let texts = RASMLAR.map(r => r[1]);
+  if (QOSHIQ) texts.unshift(QOSHIQ_YOZUVI);
   strip.innerHTML = '<div class="gap" style="height:150px"></div>' +
     RASMLAR.map(([f], i) => `<div class="card" style="--r:${[-1.6, 1.8, -1, 2, -2, 1.2][i % 6]}deg"><img src="${f}" alt="" draggable="false"><p></p></div><div class="gap"></div>`).reverse().join('') +
+    (QOSHIQ ? '<div class="card song" style="--r:1.4deg"><div class="tv"><div id="yt">Qo‘shiq yuklanmoqda</div></div><p></p></div><div class="gap"></div>' : '') +
     '<svg class="end" aria-hidden="true"><use href="#bow"/></svg>';
-  const cards = [...strip.querySelectorAll('.card')].reverse();
-  cards.forEach((c, i) => { c.querySelector('p').textContent = RASMLAR[i][1]; });
+  let cards = [...strip.querySelectorAll('.card')].reverse();
+  cards.forEach((c, i) => { c.querySelector('p').textContent = texts[i]; });
 
   const shape = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
   let n = 0;
@@ -199,8 +211,56 @@ h1{font:400 min(12vw,7vh,68px)/1.2 "Pinyon Script",cursive;white-space:nowrap}
     o.connect(g).connect(out); o.start(t); o.stop(t + len);
   });
   const note = i => {
-    if (ctx && sound) ping(harp[((i % 14) + 14) % 14], ctx.currentTime, .05, 1.4);
+    if (ctx && sound && !song.on) ping(harp[((i % 14) + 14) % 14], ctx.currentTime, .05, 1.4);
   };
+
+  // --- Qo‘shiq: birinchi karta chiqqanda boshlanadi, shunda Kanon to‘xtaydi.
+  // Telefon avtomatik ijroni to‘sib qo‘ysa, Kanon davom etadi va pleyerdagi tugma bosiladi.
+  const song = { on: false, want: false, p: null };
+  const playSong = () => {
+    song.want = true;
+    if (song.p && sound && !song.on) song.p.playVideo();
+  };
+  const hushKuy = () => {
+    const step = () => {
+      if (!song.on) { kuy.volume = 1; return; }
+      if (kuy.volume > .06) { kuy.volume -= .05; setTimeout(step, 50); } else { kuy.pause(); kuy.volume = 1; }
+    };
+    step();
+  };
+  const dropSong = () => { // pleyer yuklanmadi: kartani olib tashlaymiz
+    const c = strip.querySelector('.song');
+    if (!c) return;
+    c.nextElementSibling.remove(); c.remove();
+    cards = cards.filter(x => x !== c); texts = texts.slice(1);
+    if (cur) cur--;
+    if (ready) { measure(); target = snaps[cur]; }
+  };
+  if (QOSHIQ) {
+    window.onYouTubeIframeAPIReady = () => {
+      new YT.Player('yt', {
+        width: '100%', height: '100%', videoId: QOSHIQ,
+        playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+        events: {
+          onReady: e => { song.p = e.target; if (song.want) playSong(); },
+          onStateChange: e => {
+            if (e.data === 0) { e.target.seekTo(0); e.target.playVideo(); return; }
+            if (e.data === 1) { song.on = true; page.classList.add('playing'); hushKuy(); if (!sound) e.target.pauseVideo(); }
+            if (e.data === 2) { song.on = false; page.classList.remove('playing'); }
+          },
+          onError: () => {
+            song.p = null; song.on = false; page.classList.remove('playing');
+            strip.querySelector('.tv').innerHTML = `<a href="https://www.youtube.com/watch?v=${QOSHIQ}" target="_blank" rel="noopener">Qo‘shiqni YouTube’da tinglash</a>`;
+            if (sound && ctx) kuy.play().catch(() => {});
+          },
+        },
+      });
+    };
+    const api = document.createElement('script');
+    api.src = 'https://www.youtube.com/iframe_api';
+    api.onerror = () => setTimeout(dropSong);
+    document.head.append(api);
+  }
 
   // --- Gulbarg, yurak va zar uchqunlari
   const fx = $('fx'), g2 = fx.getContext('2d');
@@ -260,7 +320,7 @@ h1{font:400 min(12vw,7vh,68px)/1.2 "Pinyon Script",cursive;white-space:nowrap}
   };
   const land = i => {
     cur = i;
-    if (i > 0 && i <= cards.length) { cards[i - 1].classList.add('on'); $('live').textContent = RASMLAR[i - 1][1]; }
+    if (i > 0 && i <= cards.length) { cards[i - 1].classList.add('on'); $('live').textContent = texts[i - 1]; playSong(); }
   };
   const frame = now => {
     const dt = Math.min(.032, (now - prev) / 1000 || .016); prev = now;
@@ -291,6 +351,7 @@ h1{font:400 min(12vw,7vh,68px)/1.2 "Pinyon Script",cursive;white-space:nowrap}
   };
 
   feed.addEventListener('pointerdown', e => {
+    if (e.target.closest('a')) return;
     if (!ready || over || drag || e.button) return;
     wake();
     feed.setPointerCapture(e.pointerId);
@@ -353,10 +414,13 @@ h1{font:400 min(12vw,7vh,68px)/1.2 "Pinyon Script",cursive;white-space:nowrap}
   $('again').onclick = () => { start(); feed.focus({ preventScroll: true }); };
   $('snd').onclick = () => {
     sound = !sound; $('snd').setAttribute('aria-pressed', sound);
-    wake(); sound ? kuy.play().catch(() => {}) : kuy.pause();
+    wake();
+    if (!sound) { kuy.pause(); if (song.p) song.p.pauseVideo(); }
+    else if (song.p && song.want) song.p.playVideo();
+    else kuy.play().catch(() => {});
   };
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) kuy.pause(); else if (sound && ctx) kuy.play().catch(() => {});
+    if (document.hidden) kuy.pause(); else if (sound && ctx && !song.want) kuy.play().catch(() => {});
   });
   $('env').onclick = () => {
     if ($('env').classList.contains('open')) return;

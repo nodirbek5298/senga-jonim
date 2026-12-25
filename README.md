@@ -8,9 +8,12 @@ Sevgan insonga onlayn sovg‘a: bant yechiladi, lentani tortgan sari suratlar ch
 
 - **Yozuvlar:** `index.html` ichidagi `BOSH`, `OXIR` va `RASMLAR`.
 - **Suratlar:** `r1.jpg`–`r10.jpg` (640×800) va yurak uchun `t1.jpg`–`t10.jpg` (180×180).
-- **Musiqa:** `kuy.mp3`.
+- **Qo‘shiq:** `QOSHIQ` ga YouTube videosining ID raqami yoziladi. Internetda ochilgan saytda ishlaydi, faylni kompyuterda ochganda emas.
+- **Kirish musiqasi:** `kuy.mp3`.
 
 ## Manbalar
+
+Qo‘shiq: Izzat Shukurov, «Oshiqman», [rasmiy kanaldagi](https://www.youtube.com/watch?v=v1dhlL2Xo1k) YouTube pleyeri orqali ijro etiladi.
 
 Musiqa: Iogann Paxelbel, «Kanon re major» (asar jamoat mulki), shu sayt uchun kompyuterda ijro etilgan.
 
