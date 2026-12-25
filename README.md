@@ -1,4 +1,4 @@
-# Senga, jonim
+# Sevinch, jonim
 
 Sevgan insonga onlayn sovg‘a: bant yechiladi, lentani tortgan sari suratlar chiqadi, oxirida ular yurakka yig‘iladi.
 
